@@ -78,11 +78,34 @@ PROJECTS = (
         art="languages",
     ),
     Project(
+        name="flag-guesser",
+        description=(
+            "Flag quiz for Android with all 195 flags, " "written in Rust with no Java or Kotlin."
+        ),
+        tools=("Rust", "OpenGL ES", "tiny-skia"),
+        art="flags",
+    ),
+    Project(
         name="NCSR-DL",
         description=("Urban sound classification with CNNs. Two-person course project, 2024."),
         tools=("TensorFlow", "Keras", "librosa"),
         art="spectrogram",
     ),
+)
+# Three-stripe flags for the flag-guesser card: "v" has upright stripes, "h" lying ones.
+FLAGS = (
+    ("v", "#0055a4", "#ffffff", "#ef4135"),  # France
+    ("h", "#000000", "#dd0000", "#ffce00"),  # Germany
+    ("v", "#009246", "#ffffff", "#ce2b37"),  # Italy
+    ("h", "#0072ce", "#000000", "#ffffff"),  # Estonia
+    ("h", "#ae1c28", "#ffffff", "#21468b"),  # Netherlands
+    ("v", "#169b62", "#ffffff", "#ff883e"),  # Ireland
+    ("h", "#fdb913", "#006a44", "#c1272d"),  # Lithuania
+    ("v", "#002b7f", "#fcd116", "#ce1126"),  # Romania
+    ("v", "#000000", "#fdda24", "#ef3340"),  # Belgium
+    ("h", "#ffffff", "#00966e", "#d62612"),  # Bulgaria
+    ("h", "#c8102e", "#ffffff", "#c8102e"),  # Austria
+    ("h", "#cd2a3e", "#ffffff", "#436f4d"),  # Hungary
 )
 # diploma-app's code per language, from GitHub's languages API on 2026-12-18.
 PROJECT_LANGUAGES = (
@@ -399,7 +422,36 @@ def spectrogram(x: float, y: float) -> str:
     return "".join(cells)
 
 
+def flag_grid(x: float, y: float) -> str:
+    """Twelve small flags in three rows, centred on x and y."""
+    columns, width, height, gap = 4, 54, 36, 9
+    rows = len(FLAGS) // columns
+    left = x - (columns * (width + gap) - gap) / 2
+    top = y - (rows * (height + gap) - gap) / 2
+    drawn = [
+        f'<defs><clipPath id="flag"><rect width="{width}" height="{height}" rx="5"/>'
+        "</clipPath></defs>"
+    ]
+    for index, (direction, *colors) in enumerate(FLAGS):
+        row, column = divmod(index, columns)
+        across, down = (width / 3, 0) if direction == "v" else (0, height / 3)
+        stripes = "".join(
+            f'<rect x="{across * n:.2f}" y="{down * n:.2f}" width="{width}" height="{height}" '
+            f'fill="{color}"/>'
+            for n, color in enumerate(colors)
+        )
+        place = f"translate({left + column * (width + gap):.1f} {top + row * (height + gap):.1f})"
+        drawn.append(
+            f'<g transform="{place}"><g clip-path="url(#flag)">{stripes}</g>'
+            f'<rect width="{width}" height="{height}" rx="5" fill="none" '
+            'stroke="#fff" stroke-opacity=".28"/></g>'
+        )
+    return "".join(drawn)
+
+
 def project_art(project: Project, y: float) -> str:
+    if project.art == "flags":
+        return flag_grid(x=672, y=y)
     if project.art == "spectrogram":
         return spectrogram(x=672, y=y)
     return language_ring(x=604, y=y) + language_list(x=690, y=y - 20)

@@ -19,6 +19,15 @@ I build backend services and AI features, with a focus on RAG. I also build webs
 </p>
 
 <p>
+<a href="https://github.com/VinceRanches/flag-guesser">
+  <picture>
+    <source media="(max-width: 640px)" srcset="assets/project-flag-guesser-mobile.svg">
+    <img src="assets/project-flag-guesser.svg" width="100%" alt="flag-guesser: flag quiz for Android with all 195 flags, written in Rust with no Java or Kotlin. Rust, OpenGL ES, tiny-skia.">
+  </picture>
+</a>
+</p>
+
+<p>
 <a href="https://github.com/VinceRanches/NCSR-DL">
   <picture>
     <source media="(max-width: 640px)" srcset="assets/project-ncsr-dl-mobile.svg">
